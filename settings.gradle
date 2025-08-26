@@ -1,0 +1,2 @@
+rootProject.name = 'shield-java-sdk'
+include 'client', 'examples'
