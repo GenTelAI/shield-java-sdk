@@ -1,6 +1,7 @@
 plugins {
 	id 'java'
 	id 'com.github.johnrengelman.shadow' version '8.1.1'
+	id 'org.jreleaser' version '1.19.0'
 }
 
 java {
@@ -20,7 +21,7 @@ allprojects {
 	version = '0.1.0'
 	description = 'API SDK for Gentel Shield'
 	if (!project.hasProperty('release')) {
-        version += '-DEV'
+        version += '-SNAPSHOT'
     }
 }
 
@@ -56,16 +57,7 @@ subprojects {
 		}
 	}
 
-	publishing {
-        publications {
-		}
-	}
 
-	signing {
-		setRequired {
-			gradle.taskGraph.allTasks.any { it.name.contains('LocalMavenWithChecksums') }
-		}
-	}
 }
 
 project(':client') {
@@ -74,7 +66,7 @@ project(':client') {
     apply plugin: 'signing'
 
 	base {
-        archivesName = 'gentel-shield'
+        archivesName = 'shield'
     }
 
 	jar {
@@ -124,6 +116,73 @@ project(':client') {
 		testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.13.4'
 		testImplementation 'org.junit.jupiter:junit-jupiter-api:5.13.4'
 	}
+
+    	publishing {
+        publications {
+            mavenJava(MavenPublication) {
+                artifactId = base.archivesName.get()
+                
+                from components.java
+                // artifact sourcesJar
+                // artifact javadocJar
+                // artifact tasks.named('shadowJar').get()
+                
+                pom {
+                    name = 'shield'
+                    description = project.description
+                    url = 'https://github.com/GenTelAI/shield-java-sdk'
+                    
+                    licenses {
+                        license {
+                            name = 'The Apache License, Version 2.0'
+                            url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                        }
+                    }
+                    
+                    developers {
+                        developer {
+                            id = 'Gentel'
+                            name = 'NERD'
+                            email = 'squ@gentel.com'
+                        }
+                    }
+                    
+                    scm {
+                        connection = 'scm:git:https://github.com/GenTelAI/shield-java-sdk.git'
+                        developerConnection = 'scm:git:ssh://git@github.com/GenTelAI/shield-java-sdk.git'
+                        url = 'https://github.com/GenTelAI/shield-java-sdk'
+                    }
+                }
+            }
+        }
+        
+        repositories {
+            maven {
+                name = "OSSRH"
+                def releasesRepoUrl = "https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/"
+                def snapshotsRepoUrl = "https://central.sonatype.com/repository/maven-snapshots/"
+                url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+                
+                credentials {
+                    username = findProperty('ossrhUsername') ? ossrhUsername : "dummy"
+                    password = findProperty('ossrhPassword') ? ossrhPassword : "dummy"
+                }
+            }
+
+            maven {
+                name = 'LocalMavenWithChecksums'
+                url = uri(layout.buildDirectory.dir('staging-deploy'))
+            }
+        }
+    }
+
+    
+
+    signing {
+        def signingKey = findProperty('signingKey')
+        def signingPassword = findProperty('signingPassword')
+        sign publishing.publications.mavenJava
+    }
 }
 
 project(':examples') {
@@ -149,4 +208,55 @@ tasks.withType(Jar) { task ->
 		ant.checksum algorithm: 'md5', file: it.archivePath
 		ant.checksum algorithm: 'sha1', file: it.archivePath
 	}
+}
+
+tasks.withType(AbstractPublishToMaven).configureEach {
+    onlyIf { project.version && !project.version.endsWith('SNAPSHOT') }
+}
+
+jreleaser {
+    project {
+        description = project.description
+        authors = ['GenTel']
+        license = 'Apache-2.0'
+        links {
+            homepage = 'https://github.com/GenTelAI/shield-java-sdk'
+        }
+    }
+
+    release {
+        github {
+            name = 'shield-java-sdk'
+            tagName = "v{{projectVersion}}"
+            releaseName = "Release v{{projectVersion}}"
+            draft = false
+            overwrite = true
+            changelog {
+                formatted = "ALWAYS"
+                format = "markdown"
+                contributors {
+                    enabled = true
+                }
+            }
+            signing {
+                active = 'ALWAYS'
+                armored = true
+            }
+        }
+    }
+
+    deploy {
+        maven {
+            nexus2 {
+                'maven-central' {
+                    active = 'ALWAYS'
+                    url = 'https://s01.oss.sonatype.org/service/local'
+                    snapshotUrl = 'https://s01.oss.sonatype.org/content/repositories/snapshots/'
+                    closeRepository = true
+                    releaseRepository = false
+                    stagingRepository('target/staging-deploy')
+                }
+            }
+        }
+    }
 }
