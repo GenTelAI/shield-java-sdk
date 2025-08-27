@@ -17,7 +17,7 @@ configurations {
 }
 
 allprojects {
-	group = 'com.gentel'
+	group = 'com.gentel.shield'
 	version = '0.1.0'
 	description = 'API SDK for Gentel Shield'
 	if (!project.hasProperty('release')) {
@@ -117,7 +117,7 @@ project(':client') {
 		testImplementation 'org.junit.jupiter:junit-jupiter-api:5.13.4'
 	}
 
-    	publishing {
+    publishing {
         publications {
             mavenJava(MavenPublication) {
                 artifactId = base.archivesName.get()
@@ -164,8 +164,8 @@ project(':client') {
                 url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
                 
                 credentials {
-                    username = findProperty('ossrhUsername') ? ossrhUsername : "dummy"
-                    password = findProperty('ossrhPassword') ? ossrhPassword : "dummy"
+                    username = findProperty('ossrhUsername') ? ossrhUsername : System.getenv("MAVEN_USERNAME")
+                    password = findProperty('ossrhPassword') ? ossrhPassword : System.getenv("MAVEN_PASSWORD")
                 }
             }
 
@@ -216,7 +216,6 @@ tasks.withType(AbstractPublishToMaven).configureEach {
 
 jreleaser {
     project {
-        description = project.description
         authors = ['GenTel']
         license = 'Apache-2.0'
         links {
@@ -245,18 +244,29 @@ jreleaser {
         }
     }
 
-    deploy {
-        maven {
-            nexus2 {
-                'maven-central' {
-                    active = 'ALWAYS'
-                    url = 'https://s01.oss.sonatype.org/service/local'
-                    snapshotUrl = 'https://s01.oss.sonatype.org/content/repositories/snapshots/'
-                    closeRepository = true
-                    releaseRepository = false
-                    stagingRepository('target/staging-deploy')
-                }
-            }
+deploy {
+    maven {
+      mavenCentral {
+        sonatype {
+          active = 'RELEASE'
+          url = 'https://central.sonatype.com/api/v1/publisher'
+          stagingRepository('client/build/staging-deploy')
         }
+      }
     }
+  }
+//   deploy {
+//     maven {
+//       nexus2 {
+//         'maven-central' {
+//           active = 'ALWAYS'
+//           url = 'https://s01.oss.sonatype.org/service/local'
+//           snapshotUrl = 'https://s01.oss.sonatype.org/content/repositories/snapshots/'
+//           closeRepository = true
+//           releaseRepository = false
+//           stagingRepository('client/build/staging-deploy')
+//         }
+//       }
+//     }
+//   }
 }
