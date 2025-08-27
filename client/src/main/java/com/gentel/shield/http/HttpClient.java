@@ -38,7 +38,7 @@ import okhttp3.RequestBody;
 import okhttp3.Response;
 
 public class HttpClient {
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+    private static final String MEDIA_TYPE_JSON = "application/json; charset=utf-8";
 
     private final OkHttpClient client;
 
@@ -121,7 +121,7 @@ public class HttpClient {
             throw new JsonCodecException("Failed to serialize request body to JSON", e);
         }
 
-        RequestBody body = RequestBody.create(json, JSON);
+        RequestBody body = RequestBody.create(json, MediaType.parse(MEDIA_TYPE_JSON));
         Request.Builder rb = new Request.Builder().url(url).post(body);
         if (headers != null) headers.forEach(rb::addHeader);
         Request request = rb.build();

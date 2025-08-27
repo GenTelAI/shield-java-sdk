@@ -18,7 +18,7 @@ configurations {
 
 allprojects {
 	group = 'com.gentel.shield'
-	version = '0.1.0'
+	version = '0.2.0'
 	description = 'API SDK for Gentel Shield'
 	if (!project.hasProperty('release')) {
         version += '-SNAPSHOT'

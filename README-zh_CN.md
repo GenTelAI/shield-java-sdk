@@ -15,14 +15,14 @@ Java 1.8或更高版本:
 <dependency>
     <groupId>com.gentel.shield</groupId>
     <artifactId>shield</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
 ## 使用gradle
 ```groovy
 dependencies {
-    implementation 'com.gentel.shield:shield:0.1.0'
+    implementation 'com.gentel.shield:shield:0.2.0'
 }
 ```
 
