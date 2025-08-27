@@ -13,7 +13,7 @@ Java 1.8 or higher:
 ## Using Maven
 ```xml
 <dependency>
-    <groupId>com.gentel</groupId>
+    <groupId>com.gentel.shield</groupId>
     <artifactId>shield</artifactId>
     <version>0.1.0</version>
 </dependency>
@@ -22,7 +22,7 @@ Java 1.8 or higher:
 ## Using Gradle
 ```groovy
 dependencies {
-    implementation 'com.gentel:shield:0.1.0'
+    implementation 'com.gentel.shield:shield:0.1.0'
 }
 ```
 
